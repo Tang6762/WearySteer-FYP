@@ -7,3 +7,7 @@ pandas
 fastapi
 uvicorn
 requests
+scikit-learn
+xgboost
+tensorflow
+keras
