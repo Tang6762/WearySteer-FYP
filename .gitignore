@@ -1,10 +1,20 @@
-venv/
-env/
-ENV/
+# Folders
 __pycache__/
-*.py[cod]
-.vscode/
-.idea/
-.DS_Store
-*.log
-*.sqlite3
+venv/
+evidence/
+models/
+Mobile/
+
+# Data / model / output files
+processed_videos.json
+wearysteer_features.csv
+wearysteer_rf.pkl
+wearysteer_scaler.pkl
+requirments.txt
+
+# Catch future files of the same types
+*.pkl
+*.csv
+*.png
+*.json
+*.pyc
