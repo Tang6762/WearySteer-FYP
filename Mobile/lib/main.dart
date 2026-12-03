@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'screens/live_monitor_screen.dart';
+import 'services/background_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  FlutterForegroundTask.initCommunicationPort();
+  BackgroundService.init();
   // Hide the status bar and navigation bar (taskbar). "immersiveSticky" means
   // they only reappear temporarily when the user swipes from the top/bottom
   // edge, then auto-hide again after a moment.
