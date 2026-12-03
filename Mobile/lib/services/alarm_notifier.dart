@@ -1,9 +1,22 @@
+import 'dart:isolate';
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Action ids used by the alarm notification's buttons.
 const kActionAwake = 'awake';
 const kActionFalseAlarm = 'false_alarm';
+
+/// Name under which the main isolate listens for button taps.
+const _kPortName = 'wearysteer_alarm_actions';
+
+/// Runs in a separate background isolate when a button is tapped, so it only
+/// forwards the action id to the main isolate, where the alarm lives.
+@pragma('vm:entry-point')
+void alarmActionBackground(NotificationResponse response) {
+  IsolateNameServer.lookupPortByName(_kPortName)?.send(response.actionId);
+}
 
 /// Shows the drowsiness alarm as a high-priority notification (heads-up, and
 /// full-screen on a locked phone) while the app is out of focus. The siren and
@@ -20,16 +33,23 @@ class AlarmNotifier {
   static const int _id = 1001;
   bool _ready = false;
   Future<void>? _initFuture;
+  final ReceivePort _port = ReceivePort();
 
   Future<void> init() => _initFuture ??= _init();
 
   Future<void> _init() async {
+    // Receive button taps forwarded by the background isolate.
+    IsolateNameServer.removePortNameMapping(_kPortName);
+    IsolateNameServer.registerPortWithName(_port.sendPort, _kPortName);
+    _port.listen((id) => onAction(id as String?));
+
     try {
       await _plugin.initialize(
         const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         ),
         onDidReceiveNotificationResponse: (r) => onAction(r.actionId),
+        onDidReceiveBackgroundNotificationResponse: alarmActionBackground,
       );
       final android = _plugin
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
@@ -63,9 +83,10 @@ class AlarmNotifier {
             enableVibration: false, // vibration is driven by the alarm itself
             visibility: NotificationVisibility.public,
             actions: <AndroidNotificationAction>[
-              AndroidNotificationAction(kActionAwake, "I'M AWAKE", showsUserInterface: true),
+              AndroidNotificationAction(kActionAwake, "I'M AWAKE",
+                  showsUserInterface: false, cancelNotification: true),
               AndroidNotificationAction(kActionFalseAlarm, 'FALSE ALARM',
-                  showsUserInterface: true),
+                  showsUserInterface: false, cancelNotification: true),
             ],
           ),
         ),
