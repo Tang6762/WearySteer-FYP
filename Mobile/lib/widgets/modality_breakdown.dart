@@ -7,19 +7,35 @@ class ModalityBreakdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = sample;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _bar('Facial dynamics (EAR / PERCLOS / MAR)', sample.faceScore, const Color(0xFF3498DB)),
+        _bar(
+          'Facial dynamics (EAR / PERCLOS / MAR)',
+          s.faceScore,
+          const Color(0xFF3498DB),
+          'EAR ${s.ear.toStringAsFixed(2)}  ·  PERCLOS ${(s.perclos * 100).toStringAsFixed(0)}%  ·  MAR ${s.mar.toStringAsFixed(2)}',
+        ),
         const SizedBox(height: 10),
-        _bar('Head pose (pitch / yaw)', sample.poseScore, const Color(0xFF9B59B6)),
+        _bar(
+          'Head pose (pitch / yaw)',
+          s.poseScore,
+          const Color(0xFF9B59B6),
+          'Pitch ${s.pitch.toStringAsFixed(0)}°  ·  Yaw ${s.yaw.toStringAsFixed(0)}°',
+        ),
         const SizedBox(height: 10),
-        _bar('Posture proxy', sample.postureScore, const Color(0xFF1ABC9C)),
+        _bar(
+          'Posture proxy',
+          s.postureScore,
+          const Color(0xFF1ABC9C),
+          'Shoulder–nose gap ${s.slump.toStringAsFixed(2)} of frame height',
+        ),
       ],
     );
   }
 
-  Widget _bar(String label, double value, Color color) {
+  Widget _bar(String label, double value, Color color, String readout) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -41,6 +57,8 @@ class ModalityBreakdown extends StatelessWidget {
             valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
         ),
+        const SizedBox(height: 3),
+        Text(readout, style: const TextStyle(color: Colors.white38, fontSize: 11)),
       ],
     );
   }
