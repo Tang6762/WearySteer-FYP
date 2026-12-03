@@ -1,3 +1,4 @@
+import 'package:camera_android/camera_android.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
@@ -6,6 +7,7 @@ import 'services/background_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  AndroidCamera.registerWith(); // use Camera2 instead of CameraX
   FlutterForegroundTask.initCommunicationPort();
   BackgroundService.init();
   // Hide the status bar and navigation bar (taskbar). "immersiveSticky" means
