@@ -46,6 +46,7 @@ dependencies:
   path_provider: ^2.1.6
   audioplayers: ^6.8.1
   vibration: ^3.2.1
+  camera_android: ^0.10.13
 
 dev_dependencies:
   flutter_test:
