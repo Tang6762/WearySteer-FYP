@@ -1,30 +1,59 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wearysteer/widgets/alarm_overlay.dart';
 
-import 'package:wearysteer/main.dart';
+Future<void> pumpOverlay(
+    WidgetTester tester, {
+      required VoidCallback onDismiss,
+      required VoidCallback onFalseAlarm,
+    }) async {
+  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: AlarmOverlay(
+          violations: 2,
+          onDismiss: onDismiss,
+          onFalseAlarm: onFalseAlarm,
+        ),
+      ),
+    ),
+  );
+  await tester.pump(); // the overlay animates forever: never pumpAndSettle
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const WearySteerApp());
+  testWidgets('alarm overlay explains the alarm and dismisses on tap', (tester) async {
+    var dismissed = false;
+    var falseAlarm = false;
+    await pumpOverlay(
+      tester,
+      onDismiss: () => dismissed = true,
+      onFalseAlarm: () => falseAlarm = true,
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('DROWSINESS ALARM'), findsOneWidget);
+    expect(find.textContaining('Alarms this session: 2'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text("I'M AWAKE — STOP ALARM"));
+    expect(dismissed, isTrue);
+    expect(falseAlarm, isFalse);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('alarm overlay can be marked as a false alarm', (tester) async {
+    var dismissed = false;
+    var falseAlarm = false;
+    await pumpOverlay(
+      tester,
+      onDismiss: () => dismissed = true,
+      onFalseAlarm: () => falseAlarm = true,
+    );
+
+    await tester.tap(find.text('FALSE ALARM'));
+    expect(falseAlarm, isTrue);
+    expect(dismissed, isFalse);
   });
 }
